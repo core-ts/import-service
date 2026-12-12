@@ -44,7 +44,27 @@ export function getDate(fileName: string): Date | undefined {
 export interface SimpleMap {
   [key: string]: string | number | boolean | Date
 }
-export type DataType = "ObjectId" | "date" | "datetime" | "time" | "boolean" | "number" | "integer" | "string" | "text" | "object" | "array" | "binary" | "primitives" | "booleans" | "numbers" | "integers" | "strings" | "dates" | "datetimes" | "times"
+export type DataType =
+  | "ObjectId"
+  | "date"
+  | "datetime"
+  | "time"
+  | "boolean"
+  | "number"
+  | "integer"
+  | "string"
+  | "text"
+  | "object"
+  | "array"
+  | "binary"
+  | "primitives"
+  | "booleans"
+  | "numbers"
+  | "integers"
+  | "strings"
+  | "dates"
+  | "datetimes"
+  | "times"
 
 export interface Attribute {
   type?: DataType
@@ -480,10 +500,12 @@ export class FixedLengthTransformer<T> {
   transform(data: string): Promise<T> {
     let res: any = {}
     const l = this.fieldParsers.length
+    let j = 0
     for (let i = 0; i < l; i++) {
       const parser = this.fieldParsers[i]
-      const len = parser.length ? parser.length : 10
-      const v = data.substring(i, i + len)
+      const len = parser.length
+      const v = data.substring(j, j + len)
+      j += len
       parser.parse(res, parser.name, v.trim())
     }
     return Promise.resolve(res)
@@ -500,10 +522,12 @@ export class FixedLengthParser<T> {
   parse(data: string): Promise<T> {
     let res: any = {}
     const l = this.fieldParsers.length
+    let j = 0
     for (let i = 0; i < l; i++) {
       const parser = this.fieldParsers[i]
-      const len = parser.length ? parser.length : 10
-      const v = data.substring(i, i + len)
+      const len = parser.length
+      const v = data.substring(j, j + len)
+      j += len
       parser.parse(res, parser.name, v.trim())
     }
     return Promise.resolve(res)
